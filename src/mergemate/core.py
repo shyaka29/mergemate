@@ -61,6 +61,8 @@ def _read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
             for line, row in enumerate(reader, 2):
                 if None in row:
                     raise MergeError(f"{path}:{line}: row has more values than the header")
+                if any(value is None for value in row.values()):
+                    raise MergeError(f"{path}:{line}: row has fewer values than the header")
                 rows.append({name: value or "" for name, value in row.items()})
             return headers, rows
     except (OSError, UnicodeError, csv.Error) as exc:
